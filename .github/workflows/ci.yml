@@ -1,0 +1,40 @@
+name: API Automation Tests
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repo
+      uses: actions/checkout@v3
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: "3.11"
+
+    - name: Install dependencies
+      run: |
+        pip install -r requirements.txt
+        playwright install
+#- Store secrets in GitHub repository settings → Settings > Secrets and variables > Actions
+    #inject secrets as environment variables
+    - name: Run Pytest with secrets
+      env:
+        API_KEY: ${{ secrets.PAYMENT_API_KEY }}
+        AUTH_TOKEN: ${{ secrets.AUTH_TOKEN }}
+      run: |
+        pytest --alluredir=reports/allure-results
+
+
+    - name: Upload Allure Results
+      uses: actions/upload-artifact@v3
+      with:
+        name: allure-results
+        path: reports/allure-results
